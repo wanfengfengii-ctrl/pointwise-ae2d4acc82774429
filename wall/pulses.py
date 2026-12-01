@@ -2,6 +2,7 @@ import json
 import sqlite3
 from dataclasses import asdict, dataclass
 
+from capture.service import enrich_pulse_screens
 from desk.placements import PlacementStore
 from desk.session import SessionStore
 from records.recording import ShownRecord, ShownStore
@@ -94,6 +95,7 @@ def process_pulse(db: sqlite3.Connection, session_id: str, pulse: int) -> PulseR
                                      picked.dispatch_id, picked.frame_id, picked.revision_id)
                 records.append_shown(record)
                 shown.append(asdict(record))
+        enrich_pulse_screens(db, session_id, pulse, placements, screens)
         result = PulseResult(session_id, pulse, screens, shown)
         pulses.save_result(result)
         return result

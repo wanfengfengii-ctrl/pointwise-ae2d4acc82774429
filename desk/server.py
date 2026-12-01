@@ -10,6 +10,12 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from artwork.catalog import ArtCatalog
 from artwork.http import handle_get_revision, handle_import_art
+from capture.http import (
+    handle_cancel_capture,
+    handle_get_capture,
+    handle_open_capture,
+    handle_report_capture,
+)
 from composition.http import handle_create_sheet, handle_get_proof
 from composition.sheets import SheetStore
 from desk.bootstrap import initialize_database
@@ -85,6 +91,14 @@ class Application:
                     return handle_front(db, session_id, position)
                 case 'GET', ['sessions', session_id, 'shown']:
                     return handle_get_history(db, session_id, query)
+                case 'POST', ['capture-windows']:
+                    return handle_open_capture(db, body)
+                case 'GET', ['capture-windows', request_id]:
+                    return handle_get_capture(db, request_id, query)
+                case 'POST', ['capture-windows', request_id, 'report']:
+                    return handle_report_capture(db, request_id, body)
+                case 'POST', ['capture-windows', request_id, 'cancel']:
+                    return handle_cancel_capture(db, request_id, body)
         return 404, {'error': 'unknown endpoint'}
 
 

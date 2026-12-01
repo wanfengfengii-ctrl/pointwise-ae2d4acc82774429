@@ -3,6 +3,7 @@ import sqlite3
 from pathlib import Path
 
 from artwork.catalog import ArtCatalog
+from capture.store import CaptureStore
 from composition.sheets import SheetStore
 from desk.dispatch import DispatchStore
 from desk.placements import Placement, PlacementStore
@@ -47,7 +48,7 @@ def initialize_database(db: sqlite3.Connection, seed_path: Path) -> None:
     with db:
         db.execute('BEGIN IMMEDIATE')
         for owner in (ArtCatalog, SheetStore, SessionStore, PlacementStore, DispatchStore,
-                      BufferStore, PulseStore, ShownStore):
+                      BufferStore, PulseStore, ShownStore, CaptureStore):
             owner.install_schema(db)
         db.execute('''
             CREATE TABLE IF NOT EXISTS initialization (
@@ -55,5 +56,7 @@ def initialize_database(db: sqlite3.Connection, seed_path: Path) -> None:
             )
         ''')
         if db.execute('SELECT complete FROM initialization WHERE complete = 1').fetchone() is None:
-            seed_session(db, json.loads(seed_path.read_text(encoding='utf-8')))
+            document = json.loads(seed_path.read_text(encoding='utf-8'))
+            seed_session(db, document)
+            CaptureStore(db).configure_seed(document)
             db.execute('INSERT INTO initialization (complete) VALUES (1)')
