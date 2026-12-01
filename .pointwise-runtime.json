@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kind": "api",
+  "setup": [],
+  "start": ["sh", "-c", "case \"$1\" in 127.0.0.1|localhost) exec python3 -B -m desk.server --db gallery.sqlite3 --port \"$2\" ;; *) exit 2 ;; esac", "gallery-api", "${POINTWISE_HOST}", "${POINTWISE_PORT}"],
+  "readiness_path": "/sessions/gallery-day",
+  "verify": ["python3", "-B", "check_project.py"],
+  "demo": ["python3", "-B", "-m", "samples.workday"]
+}
